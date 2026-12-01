@@ -72,10 +72,27 @@ The main things I found in the EDA (`notebooks/03_eda.ipynb`):
 
 Cleaning rules based on this are in `src/clean.py`.
 
+## Features
+
+On top of the ten original columns I added two groups of features (`src/features.py`):
+
+- **Debt burden**: monthly debt in money, free income after debt payments, income per family
+  member, an over-limit flag, and a fix for `debt_ratio`, which holds a debt amount instead of a
+  ratio when income is missing or zero.
+- **Delinquency history**: total late payments, a severity score that weights 90+ day delays more,
+  "ever late" flags and late payments per credit line.
+
+![Information value](reports/figures/information_value.png)
+
+Delinquency history is by far the most informative group. The combined `late_total` beats each
+of the three original late-payment columns. Before any of this analysis, 20% of the data was put
+aside as a stratified test set (`src/split.py`), and IV is computed on the training part only.
+
 ## Running it
 
 ```bash
 pip install -r requirements.txt
 python -m src.data        # writes data/processed/model_table.parquet
+python -m src.features    # cleaning, features, train/test split
 pytest
 ```
