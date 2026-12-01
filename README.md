@@ -132,6 +132,26 @@ strong, followed by age. Utilization starts adding risk at around 25% and keeps 
 limit. Age risk drops sharply between about 53 and 65. Every individual prediction can be broken
 down feature by feature, which is what you'd need to give a client the reasons for a refusal.
 
+## Approval threshold
+
+![Profit curve](reports/figures/profit_curve.png)
+
+The data has no loan amounts, so I used simple unit economics: a repaid loan earns 100 and a
+default costs 500 (`notebooks/08_threshold.ipynb`). The cutoff was picked on out-of-fold
+predictions from the training set:
+
+| Strategy | Approved | Default rate among approved | Profit per applicant |
+|---|---|---|---|
+| Approve everyone | 100% | 6.7% | 59.9 |
+| WoE scorecard, PD < 14.5% | 89% | 3.3% | 71.6 |
+| LightGBM, PD < 16% | 89% | 3.2% | **72.0** |
+
+The model rejects 58% of future defaulters and only 7.7% of good clients, which brings in about
+20% more profit than approving everyone. Because the PDs are well calibrated, the best cutoff
+lands next to the break-even PD, `gain / (gain + loss)` = 16.7%. The profit curve is also flat
+between roughly 10% and 25%, so the exact choice isn't fragile. In money terms the gap between
+LightGBM and the scorecard is small.
+
 ## Running it
 
 ```bash
