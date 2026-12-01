@@ -1,0 +1,13 @@
+numpy
+pandas
+scikit-learn
+lightgbm
+catboost
+optuna
+shap
+matplotlib
+seaborn
+pyarrow
+jupyter
+streamlit
+pytest
