@@ -1,0 +1,18 @@
+{
+  "lightgbm": {
+    "n_estimators": 1200,
+    "learning_rate": 0.0075637390406405125,
+    "num_leaves": 20,
+    "min_child_samples": 47,
+    "subsample": 0.559574246527956,
+    "colsample_bytree": 0.6204280123578504,
+    "reg_lambda": 25.394572790176827
+  },
+  "catboost": {
+    "iterations": 1400,
+    "learning_rate": 0.018104227590421313,
+    "depth": 7,
+    "l2_leaf_reg": 12.062825116609766,
+    "random_strength": 6.9829357001248065
+  }
+}

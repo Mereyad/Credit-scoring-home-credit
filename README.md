@@ -104,11 +104,30 @@ of evidence, then weak (IV < 0.02) and redundant (correlation > 0.7) features ar
 up with 12 features, all with the expected sign, and its probabilities are reasonably well
 calibrated. This is the baseline the boosting models have to beat.
 
+## Gradient boosting
+
+Next I tried LightGBM and CatBoost, tuned with Optuna (50 and 20 trials) on a separate 3-fold split,
+then compared on the same 5-fold CV as the baseline (`notebooks/06_boosting.ipynb`):
+
+| Model | ROC-AUC | PR-AUC | Gini | KS |
+|---|---|---|---|---|
+| WoE scorecard (baseline) | 0.859 | 0.386 | 0.718 | 0.564 |
+| LightGBM, default | 0.864 | 0.400 | 0.729 | 0.576 |
+| CatBoost, default | 0.865 | 0.395 | 0.731 | 0.581 |
+| LightGBM, tuned | 0.866 | **0.407** | 0.733 | 0.581 |
+| CatBoost, tuned | 0.866 | 0.403 | 0.733 | 0.581 |
+| Average of both tuned | **0.867** | 0.406 | **0.734** | **0.582** |
+
+Boosting beats the scorecard by about 0.008 ROC-AUC and 0.02 PR-AUC, and its probabilities are well
+calibrated. Averaging the two models adds only 0.0005 AUC, which is within the noise, so I went with
+**tuned LightGBM** as the main model. It's the simplest of the top options and the fastest to train.
+
 ## Running it
 
 ```bash
 pip install -r requirements.txt
 python -m src.data        # writes data/processed/model_table.parquet
 python -m src.features    # cleaning, features, train/test split
+python -m src.boosting    # Optuna tuning, writes reports/best_params.json (~20 min)
 pytest
 ```
