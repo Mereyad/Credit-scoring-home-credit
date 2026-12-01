@@ -1,46 +1,45 @@
 # Credit scoring: predicting borrower default
 
-This is my end-to-end credit scoring project on the Home Credit Default Risk data from Kaggle.
-The goal is to predict which loan applicants will have trouble repaying, and then turn that
-prediction into an actual lending decision: approve or reject, with the cutoff chosen by how
-much money the bank makes or loses.
+This is my end-to-end credit scoring project on the Give Me Some Credit data from Kaggle.
+The goal is to predict which borrowers will run into serious financial trouble in the next two
+years, and then turn that prediction into an actual lending decision: approve or reject, with the
+cutoff chosen by how much money the bank makes or loses.
 
 ## The problem
 
-Each row in `application_train.csv` is one loan application (`SK_ID_CURR`). `TARGET` is 1 if the
-client later had payment difficulties and 0 otherwise. About 8% of applications are defaults, so
-the classes are heavily imbalanced.
+Each row is one borrower. The target, `SeriousDlqin2yrs`, is 1 if the person was 90 or more days
+past due on a payment at some point in the following two years. About 6.7% of the 150,000
+borrowers are defaults, so the classes are heavily imbalanced.
 
-The model outputs a probability of default (PD) for each applicant. I evaluate it mainly with:
+The model outputs a probability of default (PD) for each borrower. I evaluate it mainly with:
 
-- **ROC-AUC**, which measures how well the model ranks risky clients above safe ones,
+- **ROC-AUC**, which measures how well the model ranks risky borrowers above safe ones,
   regardless of where the cutoff is.
-- **PR-AUC**, which is more honest when the positive class is rare. With 8% defaults a model can
-  look fine on ROC-AUC and still be weak at actually finding the bad loans.
+- **PR-AUC**, which is more honest when the positive class is rare. With under 7% defaults a model
+  can look fine on ROC-AUC and still be weak at actually finding the bad loans.
 
-Accuracy is not useful here: predicting "no default" for everyone already gives 92%.
+Accuracy is not useful here: predicting "no default" for everyone already gives 93%.
 
 ## Data
 
-Home Credit gives seven tables that link to the application by client or loan ID:
+The data comes from the [Give Me Some Credit](https://www.kaggle.com/c/GiveMeSomeCredit/data)
+competition. I only use `cs-training.csv`, since the test file has no labels. Download it and put it
+in `data/raw/`. Data files are not committed to the repo.
 
-| Table | What it contains |
+There are ten features per borrower, which fall into three groups:
+
+| Group | Columns |
 |---|---|
-| `application_train` / `application_test` | the application itself: income, loan amount, age, employment, external scores |
-| `bureau`, `bureau_balance` | the client's loans at other banks and their monthly delinquency status |
-| `previous_application` | earlier applications at Home Credit, including rejected ones |
-| `installments_payments` | payment history on previous loans |
-| `POS_CASH_balance`, `credit_card_balance` | monthly balances on point-of-sale loans and credit cards |
-
-The raw files are about 2.5 GB, so they are not in the repo. Download them from the
-[competition page](https://www.kaggle.com/c/home-credit-default-risk/data) and put the CSVs in `data/raw/`.
+| Client profile | age, monthly income, number of dependents |
+| Credit and debt | revolving utilization, debt ratio, open credit lines, real estate loans |
+| Delinquency history | times 30-59, 60-89 and 90+ days late |
 
 ## Plan
 
 1. Problem statement and metrics
-2. Merge all sources into one table, one row per applicant
+2. Build the modeling table from separate sources
 3. EDA: missing values, class imbalance, data quality issues
-4. Feature engineering: debt burden, delinquency history, previous rejections
+4. Feature engineering: debt burden, delinquency history
 5. Baseline: logistic regression
 6. LightGBM / CatBoost with cross-validation and hyperparameter tuning
 7. Model interpretation with SHAP
@@ -49,8 +48,17 @@ The raw files are about 2.5 GB, so they are not in the repo. Download them from 
 
 I'll update this README with results as each step is done.
 
-## Setup
+## Building the dataset
+
+The Kaggle file is one flat table, but in a real bank this data would come from different systems.
+To keep the pipeline realistic, `src/data.py` splits it into three source tables (profile, credit,
+delinquency) plus labels, all keyed by `client_id`, and joins them back with checks that no client
+is duplicated or lost along the way. The walkthrough is in `notebooks/02_build_dataset.ipynb`.
+
+## Running it
 
 ```bash
 pip install -r requirements.txt
+python -m src.data        # writes data/processed/model_table.parquet
+pytest
 ```
