@@ -122,6 +122,16 @@ Boosting beats the scorecard by about 0.008 ROC-AUC and 0.02 PR-AUC, and its pro
 calibrated. Averaging the two models adds only 0.0005 AUC, which is within the noise, so I went with
 **tuned LightGBM** as the main model. It's the simplest of the top options and the fastest to train.
 
+## What drives the predictions
+
+![SHAP summary](reports/figures/shap_beeswarm.png)
+
+SHAP values for the final LightGBM model (`notebooks/07_shap.ipynb`) tell the same story as the
+scorecard. Credit card utilization and delinquency history are the two main drivers, about equally
+strong, followed by age. Utilization starts adding risk at around 25% and keeps climbing up to the
+limit. Age risk drops sharply between about 53 and 65. Every individual prediction can be broken
+down feature by feature, which is what you'd need to give a client the reasons for a refusal.
+
 ## Running it
 
 ```bash
@@ -129,5 +139,6 @@ pip install -r requirements.txt
 python -m src.data        # writes data/processed/model_table.parquet
 python -m src.features    # cleaning, features, train/test split
 python -m src.boosting    # Optuna tuning, writes reports/best_params.json (~20 min)
+python -m src.train       # fits the final model, writes models/lightgbm.txt
 pytest
 ```
