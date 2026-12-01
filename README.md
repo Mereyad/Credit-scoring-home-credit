@@ -55,6 +55,23 @@ To keep the pipeline realistic, `src/data.py` splits it into three source tables
 delinquency) plus labels, all keyed by `client_id`, and joins them back with checks that no client
 is duplicated or lost along the way. The walkthrough is in `notebooks/02_build_dataset.ipynb`.
 
+## What the data looks like
+
+![Default rate by feature](reports/figures/default_rate_by_feature.png)
+
+The main things I found in the EDA (`notebooks/03_eda.ipynb`):
+
+- Revolving utilization and past late payments separate defaulters best. Clients in the top
+  utilization decile default at 23%, compared with about 2% at the bottom.
+- Younger borrowers are clearly riskier: 11% default in the youngest decile against 2% in the oldest.
+- Income is missing for 20% of clients, and those clients default less often than the rest, so
+  missingness is kept as a signal.
+- The late-payment columns contain 96 and 98, which are reporting codes and not counts. They
+  appear for 269 clients, and over half of those clients default.
+- When income is missing, `debt_ratio` holds the raw debt amount instead of a ratio.
+
+Cleaning rules based on this are in `src/clean.py`.
+
 ## Running it
 
 ```bash
