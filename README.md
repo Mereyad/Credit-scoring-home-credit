@@ -88,6 +88,22 @@ Delinquency history is by far the most informative group. The combined `late_tot
 of the three original late-payment columns. Before any of this analysis, 20% of the data was put
 aside as a stratified test set (`src/split.py`), and IV is computed on the training part only.
 
+## Baseline: logistic regression
+
+I compared three logistic regressions with 5-fold stratified cross-validation on the training set
+(`notebooks/05_baseline.ipynb`):
+
+| Model | ROC-AUC | PR-AUC | Gini | KS |
+|---|---|---|---|---|
+| Logistic regression, 10 original columns | 0.853 | 0.383 | 0.706 | 0.549 |
+| Logistic regression, all 24 features | 0.857 | 0.384 | 0.714 | 0.560 |
+| WoE scorecard | **0.859** | **0.386** | **0.718** | **0.564** |
+
+The WoE scorecard is the classic bank approach: each feature is binned and replaced by its weight
+of evidence, then weak (IV < 0.02) and redundant (correlation > 0.7) features are dropped. It ends
+up with 12 features, all with the expected sign, and its probabilities are reasonably well
+calibrated. This is the baseline the boosting models have to beat.
+
 ## Running it
 
 ```bash
